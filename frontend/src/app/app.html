@@ -1,0 +1,78 @@
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <h1>Mes Tâches</h1>
+    <button mat-icon-button (click)="toggleTheme()">
+      <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </header>
+
+  <!-- Ajout -->
+  <section class="add-todo">
+    <input #input type="text" placeholder="Nouvelle tâche..." (keyup.enter)="addTodo(input.value); input.value=''">
+    <button mat-mini-fab color="primary" (click)="addTodo(input.value); input.value=''">
+      <mat-icon>add</mat-icon>
+    </button>
+  </section>
+
+  <!-- Chargement -->
+  @if (isLoading()) {
+    <div class="skeleton" animate.enter="fadeIn"></div>
+    <div class="skeleton" animate.enter="fadeIn"></div>
+    <div class="skeleton" animate.enter="fadeIn"></div>
+  }
+
+  <!-- Liste -->
+  @else {
+    <section class="todos">
+      @for (todo of todos(); track todo.id) {
+        <article class="todo-item" animate.enter="slideIn" animate.leave="slideOut">
+          <label class="checkbox">
+            <input type="checkbox" [checked]="todo.completed" (change)="toggle(todo)">
+            <span class="checkmark"></span>
+          </label>
+          
+          <!-- Editable Content -->
+          @if (editingId() === todo.id) {
+            <div class="edit-mode">
+              <input 
+                #editInput
+                type="text" 
+                [value]="todo.title"
+                (keyup.enter)="saveEdit(todo, editInput.value)"
+                (blur)="saveEdit(todo, editInput.value)"
+                (keyup.escape)="cancelEdit()"
+                class="edit-input">
+              <button mat-icon-button color="primary" (click)="saveEdit(todo, editInput.value)">
+                <mat-icon>check</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="cancelEdit()">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          } @else {
+            <span [class.completed]="todo.completed" class="todo-title">{{ todo.title }}</span>
+          }
+          
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            @if (editingId() !== todo.id) {
+              <button mat-icon-button color="primary" (click)="startEdit(todo)">
+                <mat-icon>edit</mat-icon>
+              </button>
+            }
+            <button mat-icon-button color="warn" (click)="delete(todo.id)" [disabled]="editingId() === todo.id">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty" animate.enter="fadeIn">
+          <mat-icon>check_circle</mat-icon>
+          <p>Aucune tâche ! Profite</p>
+        </div>
+      }
+    </section>
+  }
+</div>
